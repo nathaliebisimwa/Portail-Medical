@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if form.instance.pk %}Modifier{% else %}Nouveau{% endif %} Dossier — MedPortal{% endblock %}
+{% block topbar_title %}{% if form.instance.pk %}Modifier dossier{% else %}Nouveau dossier{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:0 auto;">
+    <div class="card">
+        <div style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:24px;text-align:center;">
+            {% if form.instance.pk %}<h1 style="font-size:1.2rem;font-weight:700;color:#fff;"><i class="fa-solid fa-pen-to-square"></i> Modifier Dossier #{{ form.instance.pk }}</h1>
+            {% else %}<h1 style="font-size:1.2rem;font-weight:700;color:#fff;"><i class="fa-solid fa-folder-plus"></i> Nouveau Dossier Médical</h1>{% endif %}
+        </div>
+        <div class="card-body">
+            {% if form.errors %}
+            <div class="auth-error" style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:12px;border-radius:8px;margin-bottom:16px;font-size:.83rem;">
+                <ul style="padding-left:16px;margin:0;">{% for f in form %}{% for e in f.errors %}<li>{{ f.label }}: {{ e }}</li>{% endfor %}{% endfor %}</ul>
+            </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}<div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">{% if form.instance.pk %}<i class="fa-solid fa-save"></i> Mettre à jour{% else %}<i class="fa-solid fa-check"></i> Créer{% endif %}</button>
+            </form>
+            <div class="mt-2 text-center"><a href="{% url 'dashboard_doctor' %}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Annuler</a></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

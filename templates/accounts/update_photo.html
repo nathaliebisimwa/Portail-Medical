@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Photo de profil — MedPortal{% endblock %}
+{% block topbar_title %}Photo de profil{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;margin:0 auto;">
+    <div class="card">
+        <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:24px;text-align:center;">
+            <h1 style="font-size:1.2rem;font-weight:700;color:#fff;"><i class="fa-solid fa-camera"></i> Photo de profil</h1>
+        </div>
+        <div class="card-body" style="text-align:center;">
+
+            <!-- Photo actuelle -->
+            <div style="margin-bottom:24px;">
+                {% if user.profile_photo %}
+                    <img src="{{ user.profile_photo.url }}" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--border);margin-bottom:10px;">
+                {% else %}
+                    <div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:inline-flex;align-items:center;justify-content:center;font-size:2.5rem;color:#fff;font-weight:700;margin-bottom:10px;">{{ user.initials }}</div>
+                {% endif %}
+                <p style="font-weight:600;">{{ user.get_full_name|default:user.username }}</p>
+                <p class="text-muted" style="font-size:.82rem;">{{ user.email }}</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <div class="photo-upload-zone" id="photoZone2" style="max-width:300px;margin:0 auto;">
+                        <div class="photo-preview" id="photoPreview2">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.8rem;color:#94a3b8;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:.85rem;font-weight:600;">Choisir une nouvelle photo</p>
+                            <p style="font-size:.72rem;color:var(--light);">JPG, PNG — max 5 Mo</p>
+                        </div>
+                        <input type="file" name="profile_photo" id="photoInput2" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-save"></i> Enregistrer</button>
+            </form>
+            <div class="mt-2">
+                <a href="{% url 'dashboard_redirect' %}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('photoInput2').addEventListener('change',function(){const pv=document.getElementById('photoPreview2');if(this.files&&this.files[0]){const r=new FileReader();r.onload=e=>{pv.innerHTML='<img src="'+e.target.result+'" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">';};r.readAsDataURL(this.files[0]);}});
+</script>
+{% endblock %}

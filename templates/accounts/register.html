@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Inscription — MedPortal{% endblock %}
+
+{% block body %}
+<main class="auth-layout">
+    <div class="auth-card" style="max-width:480px;">
+        <div class="auth-header" style="background:linear-gradient(135deg,#10b981,#059669);">
+            <div class="auth-header-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <h1>Créer un compte Patient</h1>
+            <p>Accédez à vos dossiers médicaux en toute sécurité</p>
+        </div>
+        <div class="auth-body">
+            {% if form.errors %}
+            <div class="auth-error" style="flex-direction:column;align-items:flex-start;">
+                <ul style="padding-left:16px;margin:0;">
+                {% for field in form %}{% for error in field.errors %}<li><strong>{{ field.label }}:</strong> {{ error }}</li>{% endfor %}{% endfor %}
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="reg-row">
+                    <div class="form-group"><label><i class="fa-solid fa-user"></i> Prénom</label><input type="text" name="first_name" class="form-input" value="{{ form.first_name.value|default:'' }}" placeholder="Jean" required></div>
+                    <div class="form-group"><label><i class="fa-solid fa-user"></i> Nom</label><input type="text" name="last_name" class="form-input" value="{{ form.last_name.value|default:'' }}" placeholder="Dupont" required></div>
+                </div>
+                <div class="form-group"><label><i class="fa-solid fa-at"></i> Identifiant</label><input type="text" name="username" class="form-input" value="{{ form.username.value|default:'' }}" placeholder="jean.dupont" required></div>
+                <div class="form-group"><label><i class="fa-solid fa-envelope"></i> Email</label><input type="email" name="email" class="form-input" value="{{ form.email.value|default:'' }}" placeholder="jean@exemple.com" required></div>
+                <div class="form-group"><label><i class="fa-solid fa-phone"></i> Téléphone</label><input type="text" name="phone" class="form-input" value="{{ form.phone.value|default:'' }}" placeholder="06 12 34 56 78"></div>
+
+                <!-- PHOTO DE PROFIL -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-camera"></i> Photo de profil</label>
+                    <div class="photo-upload-zone" id="photoZone">
+                        <div class="photo-preview" id="photoPreview">
+                            <i class="fa-solid fa-user-circle" style="font-size:2.5rem;color:#cbd5e1;"></i>
+                        </div>
+                        <div>
+                            <p style="font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:2px;">Choisir une photo</p>
+                            <p style="font-size:.72rem;color:var(--light);">JPG, PNG — max 5 Mo</p>
+                        </div>
+                        <input type="file" name="profile_photo" id="photoInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-lock"></i> Mot de passe</label>
+                    <input type="password" name="password1" id="rp" class="form-input" placeholder="Min. 8 caractères" required>
+                    <div class="pwd-bar"><div class="pwd-bar-inner" id="pwdBar"></div></div>
+                </div>
+                <div class="form-group"><label><i class="fa-solid fa-lock"></i> Confirmer</label><input type="password" name="password2" class="form-input" placeholder="Répétez le mot de passe" required></div>
+                <button type="submit" class="btn btn-success btn-lg btn-block"><i class="fa-solid fa-check-circle"></i> Créer mon compte</button>
+            </form>
+            <div class="auth-footer">Déjà inscrit ? <a href="{% url 'login' %}" style="color:#10b981;">Se connecter</a></div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('rp').addEventListener('input',function(){const b=document.getElementById('pwdBar'),v=this.value;let s=0;if(v.length>=8)s+=25;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s+=25;if(/\d/.test(v))s+=25;if(/[^a-zA-Z0-9]/.test(v))s+=25;b.style.width=s+'%';b.style.background=s<=25?'#ef4444':s<=50?'#f59e0b':s<=75?'#06b6d4':'#10b981';});
+document.getElementById('photoInput').addEventListener('change',function(){const pv=document.getElementById('photoPreview');if(this.files&&this.files[0]){const r=new FileReader();r.onload=e=>{pv.innerHTML='<img src="'+e.target.result+'" style="width:60px;height:60px;border-radius:50%;object-fit:cover;">';};r.readAsDataURL(this.files[0]);}});
+</script>
+{% endblock %}

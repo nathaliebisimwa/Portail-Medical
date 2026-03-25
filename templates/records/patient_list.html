@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Patients — MedPortal{% endblock %}
+{% block topbar_title %}Patients{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:14px;">
+    <div class="page-header" style="margin-bottom:0;"><h1><i class="fa-solid fa-users" style="color:var(--primary);"></i> Patients</h1><p>Gérez vos patients et leurs dossiers</p></div>
+    <div class="btn-group">
+        <a href="{% url 'patient_create' %}" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Nouveau Patient</a>
+        <a href="{% url 'dossier_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nouveau Dossier</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body" style="padding:14px 20px;">
+        <form method="get" style="display:flex;gap:10px;">
+            <div class="search-bar" style="flex:1;"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="search" value="{{ request.GET.search }}" placeholder="Rechercher par nom, prénom ou identifiant..."></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-search"></i></button>
+            {% if request.GET.search %}<a href="{% url 'patient_list' %}" class="btn btn-ghost"><i class="fa-solid fa-xmark"></i></a>{% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-list"></i> Tous les patients</h2><span class="badge badge-blue">{{ patients|length }}</span></div>
+    <div class="card-flush">
+        {% if patients %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Patient</th><th>Email</th><th>Tél.</th><th>Groupe</th><th>Naissance</th><th>Dossiers</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td><div class="user-cell">
+                            <div class="avatar-sm">
+                                {% if p.user.profile_photo %}
+                                    <img src="{{ p.user.profile_photo.url }}">
+                                {% else %}
+                                    {{ p.user.initials }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fw-600">
+                                    {{ p.user.get_full_name|default:p.user.username }}
+                                </div>
+                                <div style="font-size:.72rem;color:var(--light);">
+                                    @{{ p.user.username }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-muted">{{ p.user.email }}</td>
+                    <td>{{ p.user.phone|default:"—" }}</td>
+                    <td>{% if p.blood_type %}<span class="blood-badge">{{ p.blood_type }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    <td class="text-muted" style="font-size:.82rem;">{{ p.date_of_birth|date:"d/m/Y"|default:"—" }}</td>
+                    <td><span class="badge badge-blue">{{ p.dossiers.count }}</span></td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{% url 'patient_dossiers' p.pk %}" class="btn btn-sm btn-outline" title="Dossiers">
+                                <i class="fa-solid fa-folder-open"></i>
+                            </a>
+                            <a href="{% url 'dossier_create' %}?patient={{ p.pk }}" class="btn btn-sm btn-success" title="Nouveau dossier">
+                                <i class="fa-solid fa-plus"></i>
+                            </a>
+                            <form method="post" action="{% url 'regenerate_password' p.user.pk %}" style="display:inline;" onsubmit="return confirm('Générer un nouveau mot de passe pour {{ p.user.get_full_name }} ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-ghost" title="Réinitialiser mot de passe">
+                                    <i class="fa-solid fa-key"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-user-slash"></i><h3>Aucun patient trouvé</h3><p>{% if request.GET.search %}Aucun résultat pour « {{ request.GET.search }} »{% else %}Aucun patient enregistré.{% endif %}</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

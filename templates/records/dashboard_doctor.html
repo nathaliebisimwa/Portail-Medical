@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Médecin — MedPortal{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="background:linear-gradient(135deg,#0f172a,#2563eb);border-radius:var(--radius);padding:28px;color:#fff;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+    <div>
+        <h1 style="font-size:1.4rem;font-weight:800;color:#fff;">🩺 Bonjour, Dr. {{ request.user.last_name|default:request.user.username }}</h1>
+        <p style="color:rgba(255,255,255,.65);font-size:.88rem;">Aperçu de votre activité médicale.</p>
+    </div>
+    <a href="{% url 'dossier_create' %}" class="btn btn-success btn-lg"><i class="fa-solid fa-plus"></i> Nouveau Dossier</a>
+</div>
+
+<div class="grid grid-4 mb-3">
+    <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><div><div class="stat-number" data-count="{{ total_patients }}">0</div><div class="stat-label">Patients</div></div></div>
+    <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-folder-open"></i></div><div><div class="stat-number" data-count="{{ total_dossiers }}">0</div><div class="stat-label">Dossiers</div></div></div>
+    <div class="stat-card"><div class="stat-icon cyan"><i class="fa-solid fa-file-lines"></i></div><div><div class="stat-number" data-count="{{ total_documents }}">0</div><div class="stat-label">Documents</div></div></div>
+    <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div><div><div class="stat-number" id="todayDate" style="font-size:1rem;"></div><div class="stat-label">Aujourd'hui</div></div></div>
+</div>
+
+<div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+    <a href="{% url 'patient_list' %}" class="btn btn-outline btn-lg" style="flex:1;justify-content:center;"><i class="fa-solid fa-user-group"></i> Voir les patients</a>
+    <a href="{% url 'patient_create' %}" class="btn btn-outline btn-lg" style="flex:1;justify-content:center;"><i class="fa-solid fa-user-plus"></i> Nouveau patient</a>
+    <a href="{% url 'dossier_create' %}" class="btn btn-outline btn-lg" style="flex:1;justify-content:center;"><i class="fa-solid fa-folder-plus"></i> Créer un dossier</a>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-clock-rotate-left"></i> Dossiers récents</h2><span class="badge badge-blue">{{ recent_dossiers|length }}</span></div>
+    <div class="card-flush">
+        {% if recent_dossiers %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>ID</th><th>Patient</th><th>Notes</th><th>Docs</th><th>MAJ</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for d in recent_dossiers %}
+                <tr>
+                    <td><strong>#{{ d.pk }}</strong></td>
+                    <td><div class="user-cell">
+                            <div class="avatar-sm">{% if d.patient.user.profile_photo %}<img src="{{ d.patient.user.profile_photo.url }}">{% else %}{{ d.patient.user.initials }}{% endif %}</div>
+                            <div><div class="fw-600">{{ d.patient.user.get_full_name|default:d.patient.user.username }}</div><div style="font-size:.72rem;color:var(--light);">@{{ d.patient.user.username }}</div></div>
+                        </div>
+                        </td>
+                    <td class="text-muted" style="max-width:180px;">{{ d.notes|truncatewords:8|default:"—" }}</td>
+                    <td><span class="badge badge-blue">{{ d.documents.count }}</span></td>
+                    <td class="text-muted" style="font-size:.8rem;">{{ d.updated_at|date:"d/m/Y H:i" }}</td>
+                    <td><div class="btn-group"><a href="{% url 'doctor_dossier_detail' d.pk %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-eye"></i></a><a href="{% url 'upload_document' d.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-upload"></i></a></div></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-folder-open"></i><h3>Aucun dossier</h3><p>Commencez par créer un dossier médical.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count;if(isNaN(t))return;let c=0;const s=Math.max(1,Math.ceil(t/35));const i=setInterval(()=>{c+=s;if(c>=t){c=t;clearInterval(i);}el.textContent=c;},25);});
+const td=document.getElementById('todayDate');if(td)td.textContent=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+</script>
+{% endblock %}

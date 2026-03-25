@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dossiers — {{ patient.user.get_full_name }}{% endblock %}
+{% block topbar_title %}Dossiers Patient{% endblock %}
+
+{% block content %}
+<div class="page-header"><h1><i class="fa-solid fa-user" style="color:var(--primary);"></i> {{ patient.user.get_full_name|default:patient.user.username }}</h1><p>Informations et dossiers médicaux</p></div>
+
+<div class="grid grid-2 mb-3">
+    <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-id-card"></i> Informations</h2></div>
+        <div class="card-body">
+            <div class="info-grid">
+                <div class="info-item"><div class="info-item-label">Email</div><div class="info-item-value">{{ patient.user.email }}</div></div>
+                <div class="info-item"><div class="info-item-label">Téléphone</div><div class="info-item-value">{{ patient.user.phone|default:"—" }}</div></div>
+                <div class="info-item"><div class="info-item-label">Groupe sanguin</div><div class="info-item-value" style="color:#dc2626;font-weight:700;">{{ patient.blood_type|default:"—" }}</div></div>
+                <div class="info-item"><div class="info-item-label">Naissance</div><div class="info-item-value">{{ patient.date_of_birth|date:"d/m/Y"|default:"—" }}</div></div>
+                <div class="info-item" style="grid-column:1/-1;"><div class="info-item-label">Contact d'urgence</div><div class="info-item-value">{{ patient.emergency_contact|default:"—" }}</div></div>
+            </div>
+            <div class="mt-2"><a href="{% url 'dossier_create' %}?patient={{ patient.pk }}" class="btn btn-success"><i class="fa-solid fa-plus"></i> Nouveau dossier</a></div>
+        </div>
+    </div>
+    <div class="stat-card" style="align-self:start;">
+        <div class="stat-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+        <div><div class="stat-number">{{ dossiers.count }}</div><div class="stat-label">Dossier{{ dossiers.count|pluralize:"s" }}</div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2><i class="fa-solid fa-folder-open"></i> Dossiers</h2></div>
+    <div class="card-flush">
+        {% if dossiers %}
+            {% for d in dossiers %}
+            <div class="list-item">
+                <div class="list-item-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-file-medical"></i></div>
+                <div class="list-item-body">
+                    <div class="list-item-title">Dossier #{{ d.pk }}</div>
+                    <div class="list-item-sub">{{ d.notes|truncatewords:18|default:"Aucune note" }}</div>
+                    <div style="margin-top:3px;"><span class="badge badge-blue" style="font-size:.66rem;">{{ d.documents.count }} doc{{ d.documents.count|pluralize:"s" }}</span> <span class="text-muted" style="font-size:.7rem;margin-left:6px;"><i class="fa-regular fa-clock"></i> {{ d.updated_at|date:"d/m/Y H:i" }}</span></div>
+                </div>
+                <div class="list-item-actions">
+                    <a href="{% url 'doctor_dossier_detail' d.pk %}" class="btn btn-sm btn-outline"><i class="fa-solid fa-eye"></i></a>
+                    <a href="{% url 'dossier_update' d.pk %}" class="btn btn-sm btn-ghost"><i class="fa-solid fa-pen"></i></a>
+                    <a href="{% url 'upload_document' d.pk %}" class="btn btn-sm btn-success"><i class="fa-solid fa-upload"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-folder-open"></i><h3>Aucun dossier</h3><p>Ce patient n'a pas de dossier.</p></div>
+        {% endif %}
+    </div>
+</div>
+<div class="mt-2"><a href="{% url 'patient_list' %}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Retour</a></div>
+{% endblock %}

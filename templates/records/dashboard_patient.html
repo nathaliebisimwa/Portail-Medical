@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Mon Dashboard — MedPortal{% endblock %}
+{% block topbar_title %}Mon Dashboard{% endblock %}
+
+{% block content %}
+<div style="background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:var(--radius);padding:28px;color:#fff;margin-bottom:24px;">
+    <h1 style="font-size:1.4rem;font-weight:800;color:#fff;">👋 Bonjour, {{ request.user.first_name|default:request.user.username }} !</h1>
+    <p style="color:rgba(255,255,255,.7);font-size:.9rem;">Bienvenue sur votre espace médical personnel.</p>
+</div>
+
+<div class="grid grid-3 mb-3">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+        <div><div class="stat-number" data-count="{{ dossiers.count }}">0</div><div class="stat-label">Dossier{{ dossiers.count|pluralize:"s" }}</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fa-solid fa-droplet"></i></div>
+        <div><div class="stat-number" style="font-size:1.3rem;">{{ patient.blood_type|default:"—" }}</div><div class="stat-label">Groupe sanguin</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon cyan"><i class="fa-solid fa-phone"></i></div>
+        <div><div style="font-size:.9rem;font-weight:600;">{{ patient.emergency_contact|default:"Non défini" }}</div><div class="stat-label">Contact d'urgence</div></div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-id-card"></i> Mon Profil</h2></div>
+        <div class="card-body">
+            <div style="text-align:center;margin-bottom:18px;">
+
+                                {% if request.user.profile_photo %}
+
+                    <img src="{{ request.user.profile_photo.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--border);margin-bottom:10px;">
+                                
+                                {% else %}
+
+                    <div class="avatar-sm" style="width:80px;height:80px;font-size:1.8rem;border-radius:50%;margin:0 auto 10px;">{{ request.user.initials }}</div>
+                                
+                                {% endif %}
+
+                <h3 style="font-size:1rem;">{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <p class="text-muted" style="font-size:.82rem;">{{ request.user.email }}</p>
+            </div>
+            <form method="post" action="{% url 'patient_profile_update' %}">
+                {% csrf_token %}
+                {% for field in profile_form %}
+                <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-save"></i> Mettre à jour</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-folder-open"></i> Mes Dossiers</h2>
+            <span class="badge badge-blue">{{ dossiers.count }}</span>
+        </div>
+        <div class="card-flush">
+            {% if dossiers %}
+                {% for dossier in dossiers %}
+                <a href="{% url 'patient_dossier_detail' dossier.pk %}" class="list-item" style="color:var(--text);">
+                    <div class="list-item-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-file-medical"></i></div>
+                    <div class="list-item-body">
+                        <div class="list-item-title">Dossier #{{ dossier.pk }}</div>
+                        <div class="list-item-sub">{{ dossier.notes|truncatewords:15|default:"Aucune note" }}</div>
+                        <div style="margin-top:3px;"><span class="badge badge-blue">{{ dossier.documents.count }} doc{{ dossier.documents.count|pluralize:"s" }}</span> <span class="text-muted" style="font-size:.72rem;margin-left:6px;"><i class="fa-regular fa-clock"></i> {{ dossier.updated_at|date:"d/m/Y" }}</span></div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:var(--light);"></i>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><i class="fa-solid fa-inbox"></i><h3>Aucun dossier</h3><p>Votre médecin créera votre dossier prochainement.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>document.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count;if(isNaN(t))return;let c=0;const s=Math.max(1,Math.ceil(t/25));const i=setInterval(()=>{c+=s;if(c>=t){c=t;clearInterval(i);}el.textContent=c;},30);});</script>
+{% endblock %}
